@@ -1,0 +1,206 @@
+{% extends 'hospital/base.html' %}
+{% block title %}Admin Dashboard — MediCare{% endblock %}
+
+{% block extra_css %}
+<style>
+    .dashboard-layout { display: grid; grid-template-columns: 240px 1fr; min-height: calc(100vh - 72px); }
+
+    .sidebar {
+        background: var(--deep);
+        padding: 2rem 1rem;
+        position: sticky;
+        top: 72px;
+        height: calc(100vh - 72px);
+        overflow-y: auto;
+    }
+
+    .sidebar-section { margin-bottom: 2rem; }
+    .sidebar-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; color: rgba(255,255,255,0.3); padding: 0 12px; margin-bottom: 8px; font-weight: 600; }
+
+    .sidebar a {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 12px;
+        border-radius: 10px;
+        color: rgba(255,255,255,0.7);
+        text-decoration: none;
+        font-size: 0.9rem;
+        transition: all 0.2s;
+        margin-bottom: 2px;
+    }
+
+    .sidebar a:hover, .sidebar a.active { background: rgba(255,255,255,0.1); color: white; }
+    .sidebar a span { font-size: 1.1rem; }
+
+    .main-content { padding: 2rem; background: var(--light-gray); }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .stat-card {
+        background: white;
+        border-radius: 16px;
+        padding: 24px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+    }
+
+    .stat-icon-box {
+        width: 56px;
+        height: 56px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        flex-shrink: 0;
+    }
+
+    .stat-card-num { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 700; color: var(--deep); }
+    .stat-card-lbl { font-size: 0.8rem; color: var(--gray); font-weight: 500; }
+
+    .content-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem; }
+
+    .section-title-sm {
+        font-family: 'Playfair Display', serif;
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: var(--deep);
+        margin-bottom: 1.2rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout">
+    <aside class="sidebar">
+        <div class="sidebar-section">
+            <div class="sidebar-label">Overview</div>
+            <a href="/dashboard/" class="active"><span>📊</span> Dashboard</a>
+        </div>
+        <div class="sidebar-section">
+            <div class="sidebar-label">Management</div>
+            <a href="/patients/"><span>👥</span> Patients</a>
+            <a href="/doctors/"><span>👨‍⚕️</span> Doctors</a>
+        </div>
+        <div class="sidebar-section">
+            <div class="sidebar-label">System</div>
+            <a href="/admin/"><span>⚙️</span> Django Admin</a>
+            <a href="/"><span>🏠</span> Public Site</a>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <div style="margin-bottom: 2rem;">
+            <h1 style="font-family:'Playfair Display',serif; font-size:1.8rem; color:var(--deep);">Admin Dashboard</h1>
+            <p style="color:var(--gray); margin-top:4px;">Welcome back, {{ user.first_name|default:user.username }}!</p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon-box" style="background:#dbeafe;">👥</div>
+                <div>
+                    <div class="stat-card-num">{{ total_patients }}</div>
+                    <div class="stat-card-lbl">Total Patients</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon-box" style="background:#d1fae5;">👨‍⚕️</div>
+                <div>
+                    <div class="stat-card-num">{{ total_doctors }}</div>
+                    <div class="stat-card-lbl">Active Doctors</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon-box" style="background:#fef3c7;">⏳</div>
+                <div>
+                    <div class="stat-card-num">{{ pending }}</div>
+                    <div class="stat-card-lbl">Pending Appointments</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon-box" style="background:#f3e8ff;">✅</div>
+                <div>
+                    <div class="stat-card-num">{{ completed }}</div>
+                    <div class="stat-card-lbl">Completed</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="content-grid">
+            <div class="card">
+                <div class="section-title-sm">
+                    Recent Appointments
+                    <a href="/admin/hospital/appointment/" class="btn btn-outline btn-sm">View All</a>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Patient</th>
+                            <th>Doctor</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for appt in appointments %}
+                        <tr>
+                            <td><strong>{{ appt.patient.name }}</strong></td>
+                            <td>Dr. {{ appt.doctor.name }}</td>
+                            <td>{{ appt.appointment_date }}</td>
+                            <td><span class="badge badge-{{ appt.status }}">{{ appt.get_status_display }}</span></td>
+                            <td>
+                                <form method="post" action="/appointments/{{ appt.pk }}/update/" style="display:inline;">
+                                    {% csrf_token %}
+                                    <select name="status" class="form-control" style="padding:4px 8px; width:auto; display:inline;">
+                                        <option value="pending" {% if appt.status == 'pending' %}selected{% endif %}>Pending</option>
+                                        <option value="confirmed" {% if appt.status == 'confirmed' %}selected{% endif %}>Confirmed</option>
+                                        <option value="completed" {% if appt.status == 'completed' %}selected{% endif %}>Completed</option>
+                                        <option value="cancelled" {% if appt.status == 'cancelled' %}selected{% endif %}>Cancelled</option>
+                                    </select>
+                                    <button type="submit" class="btn btn-primary btn-sm" style="margin-left:6px;">Save</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="5" style="text-align:center; color:var(--gray); padding:2rem;">No appointments yet</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="card">
+                <div class="section-title-sm">
+                    Recent Patients
+                    <a href="/patients/" class="btn btn-outline btn-sm">All</a>
+                </div>
+                {% for patient in patients %}
+                <div style="display:flex; align-items:center; gap:12px; padding:10px 0; border-bottom:1px solid #f3f4f6;">
+                    <div style="width:38px;height:38px;background:linear-gradient(135deg,var(--teal),var(--teal-light));border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:0.9rem;flex-shrink:0;">
+                        {{ patient.name|first|upper }}
+                    </div>
+                    <div>
+                        <div style="font-weight:600;font-size:0.9rem;">{{ patient.name }}</div>
+                        <div style="font-size:0.78rem;color:var(--gray);">{{ patient.gender }} · {{ patient.blood_group }}</div>
+                    </div>
+                    <a href="/patients/{{ patient.pk }}/" class="btn btn-outline btn-sm" style="margin-left:auto;">View</a>
+                </div>
+                {% empty %}
+                <p style="color:var(--gray); text-align:center; padding:2rem;">No patients yet</p>
+                {% endfor %}
+            </div>
+        </div>
+    </main>
+</div>
+{% endblock %}

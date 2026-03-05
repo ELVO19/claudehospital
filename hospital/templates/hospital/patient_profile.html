@@ -1,0 +1,25 @@
+{% extends 'hospital/base.html' %}
+{% block title %}My Profile — MediCare{% endblock %}
+{% block content %}
+<div style="max-width:700px;margin:3rem auto;padding:0 2rem;">
+    <div class="card">
+        <div style="margin-bottom:2rem;">
+            <h1 style="font-family:'Playfair Display',serif;font-size:1.8rem;">Patient Profile</h1>
+            <p style="color:var(--gray);margin-top:6px;">{% if patient %}Update your{% else %}Complete your{% endif %} medical information</p>
+        </div>
+        <form method="post">
+            {% csrf_token %}
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+                {% for field in form %}
+                <div class="form-group" style="{% if field.field.widget.attrs.rows %}grid-column:1/-1;{% endif %}">
+                    <label>{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}<div style="color:var(--danger);font-size:0.8rem;margin-top:4px;">{{ field.errors }}</div>{% endif %}
+                </div>
+                {% endfor %}
+            </div>
+            <button type="submit" class="btn btn-primary" style="margin-top:1rem;">Save Profile</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

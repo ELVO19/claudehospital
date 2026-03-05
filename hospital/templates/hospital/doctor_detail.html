@@ -1,0 +1,28 @@
+{% extends 'hospital/base.html' %}
+{% block title %}Dr. {{ doctor.name }} — MediCare{% endblock %}
+{% block content %}
+<div style="max-width:900px;margin:3rem auto;padding:0 2rem;">
+    <div class="card" style="display:grid;grid-template-columns:250px 1fr;gap:2rem;align-items:start;">
+        <div style="text-align:center;">
+            <div style="width:200px;height:200px;background:linear-gradient(135deg,var(--navy),var(--teal));border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:5rem;color:rgba(255,255,255,0.5);margin:0 auto 1rem;">👨‍⚕️</div>
+            <a href="/book-appointment/" class="btn btn-primary" style="width:100%;display:block;text-align:center;">Book Appointment</a>
+        </div>
+        <div>
+            <div style="font-family:'Playfair Display',serif;font-size:2rem;font-weight:700;">Dr. {{ doctor.name }}</div>
+            <div style="color:var(--teal);font-size:1.1rem;font-weight:500;margin-top:6px;">{{ doctor.specialization }}</div>
+            {% if doctor.department %}<div style="color:var(--gray);margin-top:4px;">{{ doctor.department.name }}</div>{% endif %}
+            <div style="display:flex;gap:2rem;margin-top:1.5rem;flex-wrap:wrap;">
+                <div><div style="font-size:0.75rem;color:var(--gray);text-transform:uppercase;font-weight:600;">Experience</div><div style="font-size:1.3rem;font-weight:700;font-family:'Playfair Display',serif;">{{ doctor.experience_years }} yrs</div></div>
+                <div><div style="font-size:0.75rem;color:var(--gray);text-transform:uppercase;font-weight:600;">Qualification</div><div style="font-weight:600;">{{ doctor.qualification }}</div></div>
+            </div>
+            {% if doctor.bio %}
+            <div style="margin-top:1.5rem;"><div style="font-weight:600;margin-bottom:8px;">About</div><p style="color:var(--gray);line-height:1.7;">{{ doctor.bio }}</p></div>
+            {% endif %}
+            <div style="margin-top:1.2rem; padding:14px;background:var(--light-gray);border-radius:10px;">
+                <div style="font-size:0.8rem;color:var(--gray);">📅 Available: <strong>{{ doctor.available_days }}</strong></div>
+                {% if doctor.phone %}<div style="font-size:0.8rem;color:var(--gray);margin-top:4px;">📞 {{ doctor.phone }}</div>{% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

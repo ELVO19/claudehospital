@@ -1,0 +1,49 @@
+{% extends 'hospital/base.html' %}
+{% block title %}{{ patient.name }} — MediCare{% endblock %}
+{% block content %}
+<div style="max-width:1000px;margin:2rem auto;padding:0 2rem;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2rem;flex-wrap:wrap;gap:1rem;">
+        <div>
+            <a href="/patients/" style="color:var(--teal);text-decoration:none;font-size:0.9rem;">← Back to Patients</a>
+            <h1 style="font-family:'Playfair Display',serif;font-size:1.8rem;margin-top:4px;">{{ patient.name }}</h1>
+        </div>
+        <a href="/patients/{{ patient.pk }}/add-record/" class="btn btn-primary">+ Add Record</a>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;">
+        <div class="card">
+            <h2 style="font-family:'Playfair Display',serif;font-size:1.1rem;margin-bottom:1rem;">Patient Details</h2>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.8rem;">
+                <div><div style="font-size:0.75rem;color:var(--gray);text-transform:uppercase;font-weight:600;">Age</div><div style="font-weight:600;">{{ patient.age }} yrs</div></div>
+                <div><div style="font-size:0.75rem;color:var(--gray);text-transform:uppercase;font-weight:600;">Gender</div><div style="font-weight:600;">{{ patient.gender }}</div></div>
+                <div><div style="font-size:0.75rem;color:var(--gray);text-transform:uppercase;font-weight:600;">Blood Group</div><div style="font-weight:600;color:var(--danger);">{{ patient.blood_group }}</div></div>
+                <div><div style="font-size:0.75rem;color:var(--gray);text-transform:uppercase;font-weight:600;">Phone</div><div style="font-weight:600;">{{ patient.phone }}</div></div>
+            </div>
+            {% if patient.allergies %}<div style="margin-top:1rem;padding:10px;background:#fee2e2;border-radius:8px;"><strong style="color:var(--danger);">Allergies:</strong> {{ patient.allergies }}</div>{% endif %}
+            {% if patient.medical_history %}<div style="margin-top:0.8rem;"><strong>History:</strong><p style="color:var(--gray);margin-top:4px;font-size:0.9rem;">{{ patient.medical_history }}</p></div>{% endif %}
+        </div>
+        <div class="card">
+            <h2 style="font-family:'Playfair Display',serif;font-size:1.1rem;margin-bottom:1rem;">Appointments</h2>
+            {% for appt in appointments %}
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #f3f4f6;">
+                <div><div style="font-weight:600;font-size:0.9rem;">Dr. {{ appt.doctor.name }}</div><div style="font-size:0.8rem;color:var(--gray);">{{ appt.appointment_date }}</div></div>
+                <span class="badge badge-{{ appt.status }}">{{ appt.get_status_display }}</span>
+            </div>
+            {% empty %}<p style="color:var(--gray);text-align:center;padding:1rem;">No appointments</p>{% endfor %}
+        </div>
+        <div class="card" style="grid-column:1/-1;">
+            <h2 style="font-family:'Playfair Display',serif;font-size:1.1rem;margin-bottom:1rem;">Medical Records</h2>
+            {% for record in records %}
+            <div style="padding:16px;background:var(--light-gray);border-radius:12px;margin-bottom:10px;">
+                <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+                    <div style="font-weight:600;">Dr. {{ record.doctor.name }}</div>
+                    <div style="font-size:0.85rem;color:var(--gray);">{{ record.date }}</div>
+                </div>
+                <div><strong>Diagnosis:</strong> {{ record.diagnosis }}</div>
+                {% if record.prescription %}<div style="margin-top:6px;"><strong>Prescription:</strong> {{ record.prescription }}</div>{% endif %}
+                {% if record.follow_up_date %}<div style="color:var(--teal);margin-top:6px;font-size:0.85rem;">Follow-up: {{ record.follow_up_date }}</div>{% endif %}
+            </div>
+            {% empty %}<p style="color:var(--gray);text-align:center;padding:1rem;">No medical records yet</p>{% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

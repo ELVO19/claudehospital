@@ -1,0 +1,24 @@
+{% extends 'hospital/base.html' %}
+{% block title %}Book Appointment — MediCare{% endblock %}
+{% block content %}
+<div style="max-width:600px;margin:3rem auto;padding:0 2rem;">
+    <div class="card">
+        <div style="text-align:center;margin-bottom:2rem;">
+            <div style="font-size:2.5rem;margin-bottom:1rem;">📅</div>
+            <h1 style="font-family:'Playfair Display',serif;font-size:1.8rem;">Book an Appointment</h1>
+            <p style="color:var(--gray);margin-top:6px;">Fill in the details below to schedule your visit</p>
+        </div>
+        <form method="post">
+            {% csrf_token %}
+            {% for field in form %}
+            <div class="form-group">
+                <label>{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}<div style="color:var(--danger);font-size:0.8rem;margin-top:4px;">{{ field.errors }}</div>{% endif %}
+            </div>
+            {% endfor %}
+            <button type="submit" class="btn btn-primary" style="width:100%;margin-top:1rem;">Confirm Booking</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
